@@ -568,9 +568,22 @@ body::before {
 }
 .bit {
   position: absolute;
-  top: -36px;
+  top: -20px;
   animation: fall linear forwards;
   will-change: transform, opacity;
+}
+.popbit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  animation: popout cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes popout {
+  0% { transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg); opacity: 0; }
+  14% { opacity: 1; }
+  75% { opacity: 0.95; }
+  100% { transform: translate3d(var(--px), var(--py), 0) scale(1.05) rotate(var(--rot)); opacity: 0; }
 }
 
 @keyframes envFloat {
@@ -608,10 +621,7 @@ body::before {
   .end { font-size: 21px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition-duration: 0.01s !important; transition-delay: 0s !important; }
-  #letter.show .anim { opacity: 1; }
-}
+
 </style>
 </head>
 <body>
@@ -934,25 +944,46 @@ body::before {
       reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var svgs = [
-    '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1z" fill="#e6b050" opacity=".88"/></svg>',
-    '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 20.5s-7.5-4.6-9.2-9.2C1.6 8 3.8 5 7 5c1.9 0 3.7 1 5 2.7C13.3 6 15.1 5 17 5c3.2 0 5.4 3 4.2 6.3-1.7 4.6-9.2 9.2-9.2 9.2z" fill="#d97b66" opacity=".82"/></svg>',
-    '<svg viewBox="0 0 44 50" width="17" height="19"><use href="#acorn"/></svg>',
-    '<svg viewBox="0 0 20 20" width="12" height="12"><circle cx="10" cy="10" r="5" fill="#f3cf7a" opacity=".75"/></svg>'
+    '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 1.8l2.5 7.1 7.1 2.5-7.1 2.5-2.5 7.1-2.5-7.1-7.1-2.5 7.1-2.5z" fill="#e6a234"/></svg>',
+    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20.5s-7.5-4.6-9.2-9.2C1.6 8 3.8 5 7 5c1.9 0 3.7 1 5 2.7C13.3 6 15.1 5 17 5c3.2 0 5.4 3 4.2 6.3-1.7 4.6-9.2 9.2-9.2 9.2z" fill="#d96b54"/></svg>',
+    '<svg viewBox="0 0 44 50" width="20" height="22"><path d="M22 8c0-3 1.5-5 4-6" stroke="#764927" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M22 16c-9.5 0-15 6.5-13 17.5C11 43 17.5 48 22 48s11-5 13-14.5C37 22.5 31.5 16 22 16z" fill="#d99e63"/><path d="M5 19c0-8.2 7.2-12 17-12s17 3.8 17 12c0 2.5-4.5 3.6-17 3.6S5 21.5 5 19z" fill="#8b5933"/></svg>',
+    '<svg viewBox="0 0 20 20" width="14" height="14"><circle cx="10" cy="10" r="5.5" fill="#f0bd55"/></svg>',
+    '<svg viewBox="0 0 20 20" width="15" height="15"><rect x="4" y="6" width="12" height="7" rx="3" fill="#e88a78" transform="rotate(-22 10 10)"/></svg>'
   ];
 
   function burst(n) {
-    if (reduce) return;
+    // 1. Immediate radial confetti pop from center so it is instantly visible on mobile
+    var popCount = Math.max(14, Math.round(n * 1.1));
+    var vw = window.innerWidth || 390;
+    var vh = window.innerHeight || 720;
+    for (var j = 0; j < popCount; j++) {
+      var p = document.createElement('span');
+      p.className = 'popbit';
+      p.innerHTML = svgs[Math.floor(Math.random() * svgs.length)];
+      var angle = (Math.PI * 2 * j) / popCount + (Math.random() - 0.5) * 0.45;
+      var dist = (0.24 + Math.random() * 0.34) * Math.min(vw, vh);
+      var px = Math.cos(angle) * dist;
+      var py = Math.sin(angle) * dist - vh * 0.08;
+      p.style.setProperty('--px', px.toFixed(1) + 'px');
+      p.style.setProperty('--py', py.toFixed(1) + 'px');
+      p.style.setProperty('--rot', ((Math.random() - 0.5) * 360).toFixed(0) + 'deg');
+      p.style.animationDuration = (1.1 + Math.random() * 0.8) + 's';
+      p.style.animationDelay = (Math.random() * 0.12) + 's';
+      fx.appendChild(p);
+      (function (node) { setTimeout(function () { node.remove(); }, 2600); })(p);
+    }
+    // 2. Gentle falling shower across the full screen
     for (var i = 0; i < n; i++) {
       var el = document.createElement('span');
       el.className = 'bit';
       el.innerHTML = svgs[Math.floor(Math.random() * svgs.length)];
-      el.style.left = (6 + Math.random() * 88) + 'vw';
-      el.style.setProperty('--dx', ((Math.random() - 0.5) * 110) + 'px');
+      el.style.left = (4 + Math.random() * 90) + 'vw';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
       el.style.setProperty('--rot', ((Math.random() - 0.5) * 320) + 'deg');
-      el.style.animationDuration = (3.4 + Math.random() * 2.8) + 's';
-      el.style.animationDelay = (Math.random() * 0.8) + 's';
+      el.style.animationDuration = (2.6 + Math.random() * 2.2) + 's';
+      el.style.animationDelay = (Math.random() * 0.45) + 's';
       fx.appendChild(el);
-      (function (node) { setTimeout(function () { node.remove(); }, 7500); })(el);
+      (function (node) { setTimeout(function () { node.remove(); }, 5800); })(el);
     }
   }
 
@@ -969,12 +1000,12 @@ body::before {
     stage.classList.add('opened');
     pulseSun();
     burst(18);
-    setTimeout(function () { stage.classList.add('gone'); }, reduce ? 10 : 1220);
+    setTimeout(function () { stage.classList.add('gone'); }, 1220);
     setTimeout(function () {
       stage.style.display = 'none';
       letter.classList.add('show');
       window.scrollTo(0, 0);
-    }, reduce ? 20 : 1720);
+    }, 1720);
   });
 
   document.getElementById('sun').addEventListener('click', function () {
