@@ -199,8 +199,8 @@ body::before {
   padding: 18px 22px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
   transform: translateY(0);
   transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.44s, box-shadow 0.5s ease 0.44s;
   overflow: hidden;
@@ -230,7 +230,7 @@ body::before {
 .sheet-line.w3 { width: 62%; }
 
 .envwrap.opened .env-sheet {
-  transform: translateY(-48%);
+  transform: translateY(-58%);
   box-shadow:
     0 18px 34px rgba(84, 54, 34, 0.18),
     0 0 0 1px rgba(206, 176, 152, 0.5);
@@ -282,7 +282,7 @@ body::before {
   z-index: 5;
   transform-origin: top center;
   transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.32, 1.06, 0.58, 1) 0.12s;
+  transition: transform 0.72s cubic-bezier(0.32, 1.06, 0.58, 1) 0.10s, z-index 0s linear 0.36s;
   pointer-events: none;
 }
 .envwrap.opened .env-flap-wrap {
@@ -818,11 +818,11 @@ body::before {
             </g>
           </svg>
         </div>
-        <!-- Inside of top flap (revealed after 180deg flip) -->
+        <!-- Inside of top flap (revealed after 180deg flip; flat hinge at bottom y=164, tip at top y=12) -->
         <div class="flap-face flap-back">
           <svg viewBox="0 0 390 164" preserveAspectRatio="none">
-            <path d="M0,6 Q0,0 8,0 L382,0 Q390,0 390,6 L210,145 Q195,156 180,145 Z" fill="#efe0cf"/>
-            <path d="M12,6 L378,6 L206,138 Q195,146 184,138 Z" fill="#f5e9dc" stroke="rgba(196,146,118,0.22)" stroke-width="1"/>
+            <path d="M0,158 Q0,164 8,164 L382,164 Q390,164 390,158 L210,19 Q195,8 180,19 Z" fill="#ead8c5"/>
+            <path d="M12,158 L378,158 L206,26 Q195,18 184,26 Z" fill="#f5e9dc" stroke="rgba(196,146,118,0.22)" stroke-width="1"/>
           </svg>
         </div>
       </div>
